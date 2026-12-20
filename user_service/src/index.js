@@ -7,7 +7,7 @@ dotenv.config();
 async function startServer(){
     try {
         const server = app.listen(process.env.PORT, () => {
-            console.log(`${process.env.SERVICE_NAME} is running on port http://127.0.0.1:${process.env.PORT}`);
+            console.log(`${process.env.SERVICE_NAME} is running on port http://localhost:${process.env.PORT}`);
         })
     } catch (error) {
         console.log("Failed to Start Server: ", error);
