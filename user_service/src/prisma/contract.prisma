@@ -1,0 +1,18 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model User{
+  id String @id @onCreate(uuid())
+  firstName String
+  lastName String
+  email String @unique
+  password String?  // keeping it optional as we arre using 0Auth as well
+  emailVerified Boolean @default(false)
+  createdAt DateTime @onCreate(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+}
+
