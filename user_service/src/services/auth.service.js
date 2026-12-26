@@ -24,8 +24,6 @@ const sendOtp = async(firstName, lastName, email, password) => {
 const verifyOTP = async(otp, otpSessionId) => {
     const meta = await verifyOtp(otp, otpSessionId);
 
-    console.log("meta: ", meta);
-
     if(meta == null) {
         throw new BadRequestError("Invalid or expired OTP", "OTP_INVALID");
     }
@@ -40,7 +38,10 @@ const verifyOTP = async(otp, otpSessionId) => {
 
     await verifyOtpEmail(meta);
 
-    return user;
+    // never expose the password hash to the client
+    const { password, ...safeUser } = user;
+
+    return safeUser;
 }
 
 const authService = {

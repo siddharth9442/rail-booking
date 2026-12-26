@@ -1,11 +1,10 @@
 import redisClient from "../config/redis.js";
 import { TooManyRequestsError } from "./error.js";
 import otpGenerator from 'otp-generator';
-import crypto from 'crypto';
 
-const RATE_MAX = process.env.OTP_RATE_MAX_PER_HOUR;
+const RATE_MAX = process.env.OTP_RATE_MAX_PER_HOUR || 5;
 const HMAC_SECRETE = process.env.HMAC_SECRETE;
-const OTP_TTL = process.env.OTP_TTL || 300;
+const OTP_TTL = OTP_TTL || 300;
 const MAX_ATTEMPTS = process.env.OTP_MAX_VERIFY_ATTEMPTS || 5;
 
 function hmacFor(email, otp) {
@@ -50,7 +49,6 @@ const generateAndStoreOtp = async(meta) => {
 const verifyOtp = async(otp, otpSessionId) => {
     const sessionKey = `otp:session:${otpSessionId}`;
     const rawData = await redisClient.get(sessionKey);
-    console.log("rawData: ", rawData);
     
     if(!rawData) return null;
     
@@ -65,10 +63,6 @@ const verifyOtp = async(otp, otpSessionId) => {
 
     const hashedOtp = hmacFor(meta.email, otp);
 
-    console.log("hashedOtp: ", hashedOtp);
-    console.log("storedOtp: ", storedOtp);
-    
-
     if(crypto.timingSafeEqual(
         Buffer.from(hashedOtp, 'hex'),
         Buffer.from(storedOtp, 'hex')
@@ -77,7 +71,6 @@ const verifyOtp = async(otp, otpSessionId) => {
         await redisClient.del(`otp:rate${meta.email}`);
         return meta;
     } else {
-        console.log("otp miss matched");
         await redisClient.incr(attemptsKey);
         await redisClient.expire(attemptsKey, OTP_TTL);
         return null;

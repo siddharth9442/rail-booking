@@ -58,7 +58,7 @@ const sendOtpEmail = async(email, otp) => {
                 </div>
 
                 <p style="color:#666; font-size:14px;">
-                This OTP is valid for 10 minutes.
+                This OTP is valid for 5 minutes.
                 </p>
 
                 <p style="color:#666; font-size:14px;">
