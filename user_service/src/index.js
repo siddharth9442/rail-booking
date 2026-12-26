@@ -1,12 +1,14 @@
+import 'dotenv/config.js'
 import app from "./app.js";
-import dotenv from "dotenv";
-
-
-dotenv.config();
+import { connectRedis } from './config/redis.js';
+import connectDatabase from './config/database.js';
 
 async function startServer(){
     try {
-        const server = app.listen(process.env.PORT, () => {
+        await connectDatabase();
+        await connectRedis();
+        
+        app.listen(process.env.PORT, () => {
             console.log(`${process.env.SERVICE_NAME} is running on port http://localhost:${process.env.PORT}`);
         })
     } catch (error) {
